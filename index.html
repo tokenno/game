@@ -77,12 +77,13 @@
   .btn-red { background: #ef476f; color: #fff; }
   .btn-blue { background: #118ab2; color: #fff; }
   .btn-purple { background: #9b5de5; color: #fff; }
-  input {
+  input, select {
     padding: 10px; border-radius: 10px; border: 2px solid #ffffff44;
     background: #ffffff22; color: #fff; font-size: 1rem; width: 100%;
   }
   input::placeholder { color: #ffffffaa; }
-  .player-setup { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 8px; }
+  select option { color: #222; }
+  .player-setup { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
   .header-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
   .stage-badge {
     background: linear-gradient(90deg, #ffb703, #ffd60a, #ffb703);
@@ -98,6 +99,7 @@
     50% { box-shadow: 0 0 22px #ffb703cc; }
   }
   .score-card .name { font-weight: bold; font-size: 1.05rem; }
+  .score-card .diff { font-size: .75rem; opacity: .85; }
   .score-card .stats { font-size: .85rem; margin-top: 4px; }
   .puzzle-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
   @media (max-width: 600px) { .puzzle-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -105,6 +107,7 @@
     aspect-ratio: 1; font-size: 1.3rem; border-radius: 14px;
     background: #118ab2; color: #fff; border: 3px solid #ffffff44;
   }
+  .puzzle-btn.young { background: #06d6a0; color: #053; }
   .puzzle-btn.solved { background: #ffb703; color: #222; border-color: #fff; animation: pop .45s ease; }
   .puzzle-btn.locked { background: #555; color: #aaa; }
   .puzzle-btn:not(:disabled):not(.solved):hover { animation: wiggle .35s ease; }
@@ -225,8 +228,8 @@
   <div class="card">
     <h2>📜 Κανόνες</h2>
     <div class="log">
-      <div>• 3 Κόσμοι × 10 animated γρίφους-παζλ. Όποιος λύσει τον τελευταίο γρίφο κερδίζει +50 bonus!</div>
-      <div>• Οι γρίφοι είναι οπτικοί: μοτίβα, μετρήσεις, πράξεις και λογική με κίνηση!</div>
+      <div>• 3 Κόσμοι × 10 animated γρίφους ανά παίκτη, ανάλογα με την ηλικία του (🌱 5+ ή 🚀 12+).</div>
+      <div>• Όποιος λύσει τον τελευταίο γρίφο του Κόσμου κερδίζει +50 bonus!</div>
       <div>• Με κάθε Κόσμο κερδίζεις 1 Χάρη 💜 από άλλον παίκτη: 💡 Υπόδειξη, ⏭️ Παράκαμψη ή ✨ Διπλοί πόντοι.</div>
       <div>• Αστέρια ανά Κόσμο: 3★ χωρίς Χάρη, 2★ με 1 Χάρη, 1★ με 2+.</div>
       <div>• Όποιος μένει πίσω στα αστέρια κερδίζει +1 Χάρη αυτόματα!</div>
@@ -291,53 +294,98 @@
 </div>
 
 <script>
-const STAGES = [
+const RAW_STAGES = [
   {
     name: "Κήπος των Μπαταριών", emoji: "🌱",
-    puzzles: [
-      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["3","5","7","9","❓"], o: ["10","11","12","13"], a: 1, pts: 20 },
-      { type: "count", q: "Μέτρησε τα αστέρια! Πόσα είναι;", vis: { e: "⭐", n: 12 }, o: ["10","11","12","13"], a: 2, pts: 20 },
-      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 14, op: "+", n2: 9, e: "🍎" }, o: ["21","22","23","24"], a: 2, pts: 20 },
-      { type: "odd", q: "Ποιο από αυτά ΔΕΝ ταιριάζει με τα άλλα;", vis: ["🍎","🍎","🍌","🍎"], o: ["🍎","🍎","🍌","🍎"], a: 2, pts: 20 },
-      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["4","8","12","16","❓"], o: ["18","20","24","32"], a: 1, pts: 20 },
-      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 7, op: "×", n2: 6, e: "⚡" }, o: ["36","42","48","54"], a: 1, pts: 20 },
-      { type: "text", q: "Η Μαρία έχει 3 αδέρφια. Κάθε αδελφός της έχει ακριβώς 2 αδέρφια. Πόσα παιδιά έχει συνολικά η οικογένεια;", o: ["3","4","5","6"], a: 1, pts: 20 },
-      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["2","4","8","❓"], o: ["12","16","32","64"], a: 1, pts: 20 },
-      { type: "count", q: "Μέτρησε τις μπαταρίες! Πόσες είναι;", vis: { e: "🔋", n: 15 }, o: ["13","14","15","16"], a: 2, pts: 20 },
-      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 63, op: "−", n2: 28, e: "🔋" }, o: ["35","36","45","53"], a: 0, pts: 20 }
+    easy: [
+      { type: "text", q: "Πόσα πόδια έχει μια αράχνη;", o: ["6", "8", "10", "12"], a: 1, pts: 10 },
+      { type: "count", q: "Μέτρησε τα μήλα! Πόσα είναι;", vis: { e: "🍎", n: 5 }, o: ["4", "5", "6", "7"], a: 1, pts: 10 },
+      { type: "text", q: "Τι χρώμα βγαίνει αν ανακατέψεις κίτρινο + μπλε;", o: ["Μωβ", "Πράσινο", "Πορτοκαλί", "Καφέ"], a: 1, pts: 10 },
+      { type: "seq", q: "Βρες τον αριθμό που λείπει:", vis: ["2", "4", "6", "❓"], o: ["7", "8", "9", "10"], a: 1, pts: 10 },
+      { type: "text", q: "Ποιο ζώο κάνει «νιάου»;", o: ["Ο σκύλος", "Η γάτα", "Το άλογο", "Το πουλί"], a: 1, pts: 10 },
+      { type: "mathvis", q: "Πόσα μήλα είναι μαζί;", vis: { n1: 2, op: "+", n2: 3, e: "🍎" }, o: ["4", "5", "6", "7"], a: 1, pts: 10 },
+      { type: "odd", q: "Ποιο ΔΕΝ ταιριάζει με τα άλλα;", vis: ["🐶", "🐱", "🐶", "🐔"], o: ["🐶", "🐱", "🐶", "🐔"], a: 3, pts: 10 },
+      { type: "text", q: "Πόσα είναι τα 3 γουρουνάκια + 1 ακόμα;", o: ["3", "4", "5", "6"], a: 1, pts: 10 },
+      { type: "count", q: "Μέτρησε τα αστέρια! Πόσα είναι;", vis: { e: "⭐", n: 7 }, o: ["6", "7", "8", "9"], a: 1, pts: 10 },
+      { type: "text", q: "7 + 8 = ;", o: ["14", "15", "16", "17"], a: 1, pts: 10 }
+    ],
+    hard: [
+      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["3", "7", "15", "31", "❓"], o: ["47", "63", "65", "127"], a: 1, pts: 25 },
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 24, op: "×", n2: 5, e: "⚡" }, o: ["110", "120", "125", "240"], a: 1, pts: 25 },
+      { type: "text", q: "Ένα τρένο φεύγει στις 14:35 και φτάνει σε 2 ώρες και 50 λεπτά. Τι ώρα φτάνει;", o: ["16:25", "17:15", "17:25", "18:35"], a: 2, pts: 25 },
+      { type: "odd", q: "Ποιος αριθμός ΔΕΝ είναι πρώτος;", vis: ["13", "17", "19", "21"], o: ["13", "17", "19", "21"], a: 3, pts: 25 },
+      { type: "seq", q: "Βρες τον αριθμό που λείπει (τετράγωνα):", vis: ["1", "4", "9", "16", "❓"], o: ["20", "25", "36", "49"], a: 1, pts: 25 },
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 108, op: "÷", n2: 9, e: "🔋" }, o: ["11", "12", "13", "14"], a: 1, pts: 25 },
+      { type: "text", q: "Πόσα ψηφία έχει ο αριθμός 12 × 12 × 12;", o: ["3", "4", "5", "6"], a: 1, pts: 25 },
+      { type: "count", q: "Μέτρησε τα αστέρια! Πόσα είναι;", vis: { e: "⭐", n: 16 }, o: ["14", "15", "16", "17"], a: 2, pts: 25 },
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 45, op: "+", n2: 68, e: "🍎" }, o: ["103", "113", "123", "133"], a: 1, pts: 25 },
+      { type: "text", q: "Η ηλικία του πατέρα είναι τριπλάσια του γιου του. Σε 10 χρόνια θα είναι διπλάσια. Πόση είναι τώρα η ηλικία του γιου;", o: ["5", "8", "10", "12"], a: 2, pts: 25 }
     ]
   },
   {
     name: "Νεφελώδης Πόλη", emoji: "☁️",
-    puzzles: [
-      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["5","11","17","23","❓"], o: ["27","29","30","33"], a: 1, pts: 25 },
-      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 8, op: "×", n2: 7, e: "🚀" }, o: ["48","54","56","64"], a: 2, pts: 25 },
-      { type: "odd", q: "Ποιο από αυτά ΔΕΝ είναι αρτοσκεύασμα;", vis: ["🍞","🥖","🧀","🥐"], o: ["🍞","🥖","🧀","🥐"], a: 2, pts: 25 },
-      { type: "text", q: "Ένα ρολόι χτυπάει 3 φορές σε 6 δευτερόλεπτα (με ίσα διαστήματα). Πόσες φορές θα χτυπήσει σε 12 δευτερόλεπτα;", o: ["4","5","6","12"], a: 1, pts: 25 },
-      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 144, op: "÷", n2: 12, e: "☁️" }, o: ["10","11","12","14"], a: 2, pts: 25 },
-      { type: "seq", q: "Βρες τον αριθμό που λείπει στη σειρά Fibonacci:", vis: ["1","1","2","3","5","❓"], o: ["6","7","8","9"], a: 2, pts: 25 },
-      { type: "count", q: "Μέτρησε τα σύννεφα! Πόσα είναι;", vis: { e: "☁️", n: 18 }, o: ["16","17","18","19"], a: 2, pts: 25 },
-      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 45, op: "+", n2: 37, e: "🎈" }, o: ["80","81","82","83"], a: 2, pts: 25 },
-      { type: "text", q: "Ποια λέξη ΔΕΝ ταιριάζει με τις άλλες: καρέκλα, τραπέζι, καναπές, πόρτα;", o: ["Καρέκλα","Τραπέζι","Καναπές","Πόρτα"], a: 3, pts: 25 },
-      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["3","9","27","❓"], o: ["54","81","108","243"], a: 1, pts: 25 }
+    easy: [
+      { type: "mathvis", q: "Πόσα γλυκά είναι μαζί;", vis: { n1: 5, op: "+", n2: 5, e: "🍬" }, o: ["9", "10", "11", "15"], a: 1, pts: 10 },
+      { type: "text", q: "Ποιο είναι το αντίθετο του «μεγάλο»;", o: ["Ψηλό", "Μικρό", "Φαρδύ", "Βαρύ"], a: 1, pts: 10 },
+      { type: "count", q: "Μέτρησε τις μπάλες! Πόσες είναι;", vis: { e: "🔵", n: 8 }, o: ["6", "7", "8", "9"], a: 2, pts: 10 },
+      { type: "text", q: "10 − 4 = ;", o: ["5", "6", "7", "8"], a: 1, pts: 10 },
+      { type: "seq", q: "Τι ακολουθεί στο μοτίβο;", vis: ["🔴", "🔵", "🔴", "🔵", "❓"], o: ["🔴", "🔵", "🟢", "🟡"], a: 0, pts: 10 },
+      { type: "text", q: "Πόσα γράμματα έχει η λέξη «ΡΟΜΠΟΤ»;", o: ["5", "6", "7", "8"], a: 1, pts: 10 },
+      { type: "odd", q: "Ποιο ΔΕΝ είναι όχημα όπως τα άλλα;", vis: ["🚗", "🚲", "🚗", "✈️"], o: ["🚗", "🚲", "🚗", "✈️"], a: 3, pts: 10 },
+      { type: "text", q: "Τι πίνουμε για να μην διψάμε;", o: ["Χυμό", "Νερό", "Γάλα", "Όλα τα παραπάνω"], a: 3, pts: 10 },
+      { type: "mathvis", q: "Πόσα αρκουδάκια είναι μαζί;", vis: { n1: 3, op: "+", n2: 4, e: "🧸" }, o: ["6", "7", "8", "9"], a: 1, pts: 10 },
+      { type: "text", q: "Ποια μέρα έρχεται μετά την Τρίτη;", o: ["Δευτέρα", "Τετάρτη", "Πέμπτη", "Παρασκευή"], a: 1, pts: 10 }
+    ],
+    hard: [
+      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["7", "11", "19", "35", "❓"], o: ["51", "59", "67", "71"], a: 2, pts: 30 },
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 15, op: "×", n2: 14, e: "🚀" }, o: ["200", "210", "220", "225"], a: 1, pts: 30 },
+      { type: "odd", q: "Ποια ομάδα ΔΕΝ παίζει μπάσκετ όπως οι άλλες;", vis: ["Ολυμπιακός", "Παναθηναϊκός", "ΑΕΚ", "Ρεάλ Μαδρίτης"], o: ["Ολυμπιακός", "Παναθηναϊκός", "ΑΕΚ", "Ρεάλ Μαδρίτης"], a: 3, pts: 30 },
+      { type: "text", q: "Ένα δοχείο γεμίζει από μία βρύση σε 6 λεπτά. Με 3 ίδιες βρύσες, σε πόσα λεπτά θα γεμίσει;", o: ["1", "2", "3", "18"], a: 1, pts: 30 },
+      { type: "seq", q: "Βρες τον αριθμό που λείπει στη σειρά:", vis: ["2", "3", "5", "8", "13", "❓"], o: ["18", "20", "21", "26"], a: 2, pts: 30 },
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 156, op: "÷", n2: 12, e: "☁️" }, o: ["11", "12", "13", "14"], a: 2, pts: 30 },
+      { type: "count", q: "Μέτρησε τα σύννεφα! Πόσα είναι;", vis: { e: "☁️", n: 19 }, o: ["17", "18", "19", "20"], a: 2, pts: 30 },
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 87, op: "−", n2: 49, e: "🎈" }, o: ["36", "37", "38", "48"], a: 2, pts: 30 },
+      { type: "text", q: "Πόσα τετράγωνα υπάρχουν συνολικά σε μια σκακιέρα 8×8;", o: ["64", "100", "204", "256"], a: 2, pts: 30 },
+      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["5", "9", "17", "33", "❓"], o: ["49", "63", "65", "67"], a: 2, pts: 30 }
     ]
   },
   {
     name: "Ηφαίστειο του Χρόνου", emoji: "🌋",
-    puzzles: [
-      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 9, op: "×", n2: 8, e: "🌋" }, o: ["56","64","72","81"], a: 2, pts: 30 },
-      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["100","90","79","67","❓"], o: ["54","55","56","57"], a: 0, pts: 30 },
-      { type: "text", q: "Αν σήμερα είναι Τρίτη, τι μέρα θα είναι σε 100 ημέρες;", o: ["Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο"], a: 1, pts: 30 },
-      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 15, op: "×", n2: 6, e: "⏰" }, o: ["75","90","96","105"], a: 1, pts: 30 },
-      { type: "odd", q: "Ποιος αριθμός ΔΕΝ είναι πολλαπλάσιο του 7;", vis: ["49","56","63","64"], o: ["49","56","63","64"], a: 3, pts: 30 },
-      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["2","6","12","20","30","❓"], o: ["40","42","44","48"], a: 1, pts: 30 },
-      { type: "count", q: "Μέτρησε τις φλόγες! Πόσες είναι;", vis: { e: "🔥", n: 20 }, o: ["18","19","20","21"], a: 2, pts: 30 },
-      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 156, op: "÷", n2: 13, e: "🔥" }, o: ["10","11","12","13"], a: 2, pts: 30 },
-      { type: "text", q: "Τρεις φίλοι μοιράζονται 24 καραμέλες ίσα. Μετά ο ένας δίνει τις μισές του καραμέλες σε έναν άλλο. Πόσες καραμέλες έχει τώρα αυτός ο άλλος;", o: ["8","10","12","16"], a: 2, pts: 30 },
-      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 11, op: "×", n2: 11, e: "💎" }, o: ["111","121","122","131"], a: 1, pts: 30 }
+    easy: [
+      { type: "text", q: "6 + 7 = ;", o: ["12", "13", "14", "15"], a: 1, pts: 10 },
+      { type: "count", q: "Μέτρησε τα λουλούδια! Πόσα είναι;", vis: { e: "🌸", n: 6 }, o: ["5", "6", "7", "8"], a: 1, pts: 10 },
+      { type: "text", q: "20 − 9 = ;", o: ["10", "11", "12", "13"], a: 1, pts: 10 },
+      { type: "seq", q: "Βρες τον αριθμό που λείπει:", vis: ["1", "2", "3", "❓"], o: ["3", "4", "5", "6"], a: 1, pts: 10 },
+      { type: "text", q: "Πόσα λεπτά έχει μια ώρα;", o: ["30", "45", "60", "100"], a: 2, pts: 10 },
+      { type: "odd", q: "Ποιο ΔΕΝ είναι ψάρι όπως τα άλλα;", vis: ["🐟", "🐟", "🐬", "🐟"], o: ["🐟", "🐟", "🐬", "🐟"], a: 2, pts: 10 },
+      { type: "mathvis", q: "Πόσα μπισκότα είναι μαζί;", vis: { n1: 2, op: "+", n2: 2, e: "🍪" }, o: ["3", "4", "5", "6"], a: 1, pts: 10 },
+      { type: "text", q: "Πόσα πόδια έχουν 2 σκύλοι μαζί;", o: ["4", "6", "8", "10"], a: 2, pts: 10 },
+      { type: "text", q: "Ποιο είναι το αγαπημένο φαγητό του ρομπότ μας;", o: ["Μπαταρίες! 🔋", "Μακαρόνια", "Σοκολάτα", "Σούπα"], a: 0, pts: 10 },
+      { type: "text", q: "5 + 6 = ;", o: ["10", "11", "12", "13"], a: 1, pts: 10 }
+    ],
+    hard: [
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 24, op: "×", n2: 25, e: "🌋" }, o: ["480", "500", "600", "625"], a: 2, pts: 35 },
+      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["1000", "500", "250", "❓"], o: ["100", "125", "150", "200"], a: 1, pts: 35 },
+      { type: "text", q: "Αν 5 ρομπότ φτιάχνουν 5 αστέρια σε 5 λεπτά, πόσα αστέρια θα φτιάξουν 10 ρομπότ σε 10 λεπτά;", o: ["10", "20", "50", "100"], a: 1, pts: 35 },
+      { type: "odd", q: "Ποιος αριθμός ΔΕΝ είναι τέλειο τετράγωνο;", vis: ["16", "25", "36", "40"], o: ["16", "25", "36", "40"], a: 3, pts: 35 },
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 13, op: "×", n2: 13, e: "💎" }, o: ["139", "159", "169", "196"], a: 2, pts: 35 },
+      { type: "seq", q: "Βρες τον επόμενο πρώτο αριθμό:", vis: ["2", "3", "5", "7", "11", "❓"], o: ["12", "13", "14", "15"], a: 1, pts: 35 },
+      { type: "count", q: "Μέτρησε τις φλόγες! Πόσες είναι;", vis: { e: "🔥", n: 17 }, o: ["15", "16", "17", "18"], a: 2, pts: 35 },
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 288, op: "÷", n2: 16, e: "🔥" }, o: ["16", "17", "18", "19"], a: 2, pts: 35 },
+      { type: "text", q: "Ένα ποδήλατο κοστίζει 200€. Με έκπτωση 25%, πόσο κοστίζει τώρα;", o: ["50€", "100€", "150€", "175€"], a: 2, pts: 35 },
+      { type: "text", q: "Ποιο κλάσμα είναι μεγαλύτερο: 7/12 ή 5/8;", o: ["7/12", "5/8", "Είναι ίσα", "Κανένα"], a: 1, pts: 35 }
     ]
   }
 ];
+
+const STAGES = RAW_STAGES.map(s => ({
+  name: s.name,
+  emoji: s.emoji,
+  puzzles: [
+    ...s.easy.map(p => ({ ...p, diff: "young" })),
+    ...s.hard.map(p => ({ ...p, diff: "pro" }))
+  ]
+}));
 
 const TITLES = ["👑 Μέγας Αρχηγός του Διαστήματος", "🥈 Μηχανικός Αστέρων", "🥉 Καπετάνιος Ρομπότ", "🎖️ Βοηθός Εξερευνητής"];
 
@@ -363,16 +411,29 @@ function renderPlayerForms() {
     html += `<div class="card"><h2>${emojis[i]} Παίκτης ${i + 1}</h2>
       <div class="player-setup">
         <input id="name-${i}" placeholder="Όνομα" value="${names[i]}" maxlength="14">
+        <select id="diff-${i}">
+          <option value="young">🌱 Μικρή (5+)</option>
+          <option value="pro">🚀 Μεγάλη (12+)</option>
+        </select>
       </div></div>`;
   }
   div.innerHTML = html;
 }
 
+function youngestIndex() {
+  for (let i = 0; i < numPlayers; i++) {
+    if (document.getElementById("diff-" + i).value === "young") return i;
+  }
+  return -1;
+}
+
 function startGame() {
   players = [];
+  const young = youngestIndex();
   for (let i = 0; i < numPlayers; i++) {
     const name = document.getElementById("name-" + i).value.trim() || ("Παίκτης " + (i + 1));
-    players.push({ name, score: 0, stars: [0, 0, 0], favors: 0, favorsUsed: [0, 0, 0], x2: false });
+    const diff = document.getElementById("diff-" + i).value;
+    players.push({ name, diff, score: 0, stars: [0, 0, 0], favors: i === young ? 1 : 0, favorsUsed: [0, 0, 0], x2: false });
   }
   solved = STAGES.map(s => s.puzzles.map(() => false));
   currentStage = 0;
@@ -386,6 +447,8 @@ function startGame() {
 function currentPlayer() { return players[turn]; }
 
 function totalStars(p) { return p.stars.reduce((a, b) => a + b, 0); }
+
+function diffLabel(d) { return d === "young" ? "🌱 5+" : "🚀 12+"; }
 
 function spawnConfetti(count) {
   const symbols = ["🎉", "⭐", "🌟", "✨", "🎊", "💜", "🔋"];
@@ -413,28 +476,32 @@ function log(msg) {
 
 function render() {
   const stage = STAGES[currentStage];
+  const me = currentPlayer();
   document.getElementById("stage-badge").textContent = `${stage.emoji} Κόσμος ${currentStage + 1}/3: ${stage.name}`;
-  const solvedCount = solved[currentStage].filter(Boolean).length;
-  document.getElementById("progress").textContent = `Λυμένοι γρίφοι: ${solvedCount}/10`;
-  document.getElementById("turn-banner").textContent = `🎯 Σειρά του/της: ${currentPlayer().name}`;
+  const mine = stage.puzzles.map((p, i) => ({ p, i })).filter(x => x.p.diff === me.diff);
+  const mineSolved = mine.filter(x => solved[currentStage][x.i]).length;
+  const totalSolved = solved[currentStage].filter(Boolean).length;
+  document.getElementById("progress").textContent = `Οι δικοί σου γρίφοι: ${mineSolved}/10 | Όλοι: ${totalSolved}/${stage.puzzles.length}`;
+  document.getElementById("turn-banner").textContent = `🎯 Σειρά του/της: ${me.name} (${diffLabel(me.diff)})`;
 
   const sb = document.getElementById("scoreboard");
   sb.innerHTML = players.map((p, i) => `
     <div class="score-card ${i === turn ? "active" : ""}">
       <div class="name">${["🤖","👾","🛸","👽"][i]} ${p.name}</div>
+      <div class="diff">${diffLabel(p.diff)}</div>
       <div class="stars">${"★".repeat(totalStars(p))}${"☆".repeat(9 - totalStars(p))}</div>
       <div class="stats">⭐ ${p.score} πόντοι | 💜 ${p.favors} Χάρες${p.x2 ? " | ✨ x2 ενεργό" : ""}</div>
     </div>`).join("");
 
   const grid = document.getElementById("puzzle-grid");
   grid.innerHTML = "";
-  stage.puzzles.forEach((p, i) => {
+  mine.forEach((x, k) => {
     const b = document.createElement("button");
-    const isSolved = solved[currentStage][i];
-    b.className = "puzzle-btn" + (isSolved ? " solved" : "");
-    b.textContent = isSolved ? "✅" : (i + 1);
-    b.title = "Γρίφος " + (i + 1) + " — " + p.pts + " πόντοι" + (isSolved ? " (λυμένος)" : "");
-    if (!isSolved) b.onclick = () => openPuzzle(i);
+    const isSolved = solved[currentStage][x.i];
+    b.className = "puzzle-btn " + (isSolved ? "solved" : me.diff === "young" ? "young" : "");
+    b.textContent = isSolved ? "✅" : (k + 1);
+    b.title = "Γρίφος " + (k + 1) + " — " + x.p.pts + " πόντοι" + (isSolved ? " (λυμένος)" : "");
+    if (!isSolved) b.onclick = () => openPuzzle(x.i);
     else b.disabled = true;
     grid.appendChild(b);
   });
@@ -450,8 +517,11 @@ function renderVisual(p) {
       if (item === "❓") {
         s.className = "vis-q";
         s.textContent = "❓";
-      } else {
+      } else if (/^\d+$/.test(item)) {
         s.className = "vis-num";
+        s.textContent = item;
+      } else {
+        s.className = "vis-item glow";
         s.textContent = item;
       }
       s.style.animationDelay = (i * 0.15) + "s";
@@ -531,7 +601,7 @@ function openPuzzle(i) {
   currentPuzzle = i;
   hintUsed = false;
   const p = STAGES[currentStage].puzzles[i];
-  document.getElementById("modal-question").textContent = `Γρίφος ${i + 1} (${p.pts} πόντοι): ${p.q}`;
+  document.getElementById("modal-question").textContent = `Γρίφος (${p.pts} πόντοι): ${p.q}`;
   document.getElementById("modal-feedback").textContent = "";
   renderVisual(p);
   renderOptions();
@@ -617,12 +687,12 @@ function answer(idx) {
     if (p.x2) { pts *= 2; p.x2 = false; }
     p.score += pts;
     fb.textContent = `✅ Σωστά! +${pts} πόντοι!`;
-    log(`✅ Η/Ο ${p.name} έλυσε τον γρίφο ${currentPuzzle + 1} (+${pts} πόντοι).`);
+    log(`✅ Η/Ο ${p.name} έλυσε έναν γρίφο (+${pts} πόντοι).`);
     solvePuzzle(false);
   } else {
     buttons[idx].classList.add("wrong");
     fb.textContent = "❌ Όχι ακριβώς... Δοκίμασε την επόμενη φορά!";
-    log(`❌ Η/Ο ${p.name} δεν τα κατάφερε στον γρίφο ${currentPuzzle + 1}.`);
+    log(`❌ Η/Ο ${p.name} δεν τα κατάφερε σε έναν γρίφο.`);
     setTimeout(() => { closeModal(); advanceTurn(); }, 1200);
   }
 }
@@ -660,7 +730,7 @@ function completeStage() {
     p.favors += 1;
     let extra = "";
     if (totalStars(p) === minStars) { p.favors += 1; extra = " +1 Χάρη (ήσουν πίσω!)"; }
-    body += `<div style="margin:6px 0">${p.name}: <span class="stars">${"★".repeat(stars)}</span> → 💜 +${extra ? "2 Χάρες" : "1 Χάρη"}</div>`;
+    body += `<div style="margin:6px 0">${p.name} (${diffLabel(p.diff)}): <span class="stars">${"★".repeat(stars)}</span> → 💜 +${extra ? "2 Χάρες" : "1 Χάρη"}</div>`;
   });
   document.getElementById("stage-modal-title").textContent = `${STAGES[currentStage].emoji} Ο Κόσμος ολοκληρώθηκε!`;
   document.getElementById("stage-modal-body").innerHTML = body;
@@ -690,7 +760,7 @@ function endGame() {
   const ranking = [...players].sort((a, b) => totalStars(b) - totalStars(a) || b.score - a.score);
   document.getElementById("final-rankings").innerHTML = ranking.map((p, i) => `
     <div class="card" style="text-align:left">
-      <div class="big"><b>${i + 1}η θέση:</b> ${p.name}</div>
+      <div class="big"><b>${i + 1}η θέση:</b> ${p.name} (${diffLabel(p.diff)})</div>
       <div class="stars">${"★".repeat(totalStars(p))}</div>
       <div>⭐ ${p.score} πόντοι | ${TITLES[Math.min(i, 3)]}</div>
     </div>`).join("");
