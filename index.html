@@ -77,13 +77,12 @@
   .btn-red { background: #ef476f; color: #fff; }
   .btn-blue { background: #118ab2; color: #fff; }
   .btn-purple { background: #9b5de5; color: #fff; }
-  input, select {
+  input {
     padding: 10px; border-radius: 10px; border: 2px solid #ffffff44;
     background: #ffffff22; color: #fff; font-size: 1rem; width: 100%;
   }
   input::placeholder { color: #ffffffaa; }
-  select option { color: #222; }
-  .player-setup { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .player-setup { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 8px; }
   .header-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
   .stage-badge {
     background: linear-gradient(90deg, #ffb703, #ffd60a, #ffb703);
@@ -99,7 +98,6 @@
     50% { box-shadow: 0 0 22px #ffb703cc; }
   }
   .score-card .name { font-weight: bold; font-size: 1.05rem; }
-  .score-card .diff { font-size: .75rem; opacity: .8; }
   .score-card .stats { font-size: .85rem; margin-top: 4px; }
   .puzzle-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
   @media (max-width: 600px) { .puzzle-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -107,7 +105,6 @@
     aspect-ratio: 1; font-size: 1.3rem; border-radius: 14px;
     background: #118ab2; color: #fff; border: 3px solid #ffffff44;
   }
-  .puzzle-btn.easy { background: #06d6a0; color: #053; }
   .puzzle-btn.solved { background: #ffb703; color: #222; border-color: #fff; animation: pop .45s ease; }
   .puzzle-btn.locked { background: #555; color: #aaa; }
   .puzzle-btn:not(:disabled):not(.solved):hover { animation: wiggle .35s ease; }
@@ -132,19 +129,38 @@
   .modal-overlay {
     position: fixed; inset: 0; background: #000000aa;
     display: flex; align-items: center; justify-content: center; z-index: 10; padding: 16px;
+    animation: fadeIn .2s ease;
   }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   .modal {
     background: #203a43; border: 3px solid #ffb703; border-radius: 20px; padding: 24px;
-    max-width: 520px; width: 100%; text-align: center; animation: popIn .3s ease-out;
+    max-width: 560px; width: 100%; text-align: center; animation: popIn .3s ease-out;
     box-shadow: 0 0 40px #ffb70355;
+    max-height: 92vh; overflow-y: auto;
   }
   @keyframes popIn {
     from { transform: scale(.6); opacity: 0; }
     to { transform: scale(1); opacity: 1; }
   }
-  .modal-overlay { animation: fadeIn .2s ease; }
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-  .modal h2 { font-size: 1.3rem; margin-bottom: 12px; }
+  .modal h2 { font-size: 1.25rem; margin-bottom: 10px; }
+  .vis-area {
+    min-height: 64px; display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center; align-items: center; margin: 10px 0;
+    background: #00000030; border-radius: 14px; padding: 12px;
+  }
+  .vis-item { font-size: 1.9rem; display: inline-block; animation: popIn .45s ease both; }
+  .vis-item.glow { animation: popIn .45s ease both, pulse 1.6s ease-in-out .6s infinite; }
+  .vis-num {
+    font-size: 1.5rem; font-weight: bold; background: #ffffff22; color: #ffd60a;
+    border: 2px solid #ffd60a55; border-radius: 10px; padding: 4px 10px; display: inline-block;
+    animation: popIn .45s ease both;
+  }
+  .vis-eq { font-size: 2rem; font-weight: bold; color: #ffd60a; animation: titleBounce 1.6s ease-in-out infinite; }
+  .vis-op { font-size: 2rem; font-weight: bold; color: #06d6a0; animation: pulse 1.2s ease-in-out infinite; }
+  .vis-q { font-size: 2.2rem; display: inline-block; animation: pulse 1s ease-in-out infinite; }
+  .vis-think { font-size: 2.6rem; display: inline-block; animation: titleBounce 1.4s ease-in-out infinite; }
+  .vis-group { display: inline-flex; flex-wrap: wrap; gap: 4px; max-width: 220px; justify-content: center; }
+  .vis-group .vis-item { font-size: 1.4rem; }
   .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
   .option-btn { background: #118ab2; color: #fff; padding: 14px; font-size: 1.05rem; }
   .option-btn.hinted { outline: 4px solid #06d6a0; animation: pulse 1s ease-in-out infinite; }
@@ -209,8 +225,8 @@
   <div class="card">
     <h2>📜 Κανόνες</h2>
     <div class="log">
-      <div>• 3 Κόσμοι × 10 γρίφους. Όποιος λύσει τον τελευταίο γρίφο κερδίζει +50 bonus!</div>
-      <div>• Κάθε παίκτης διαλέγει Εύκολο 🌱 (5+) ή Κανονικό 🚀 (12+).</div>
+      <div>• 3 Κόσμοι × 10 animated γρίφους-παζλ. Όποιος λύσει τον τελευταίο γρίφο κερδίζει +50 bonus!</div>
+      <div>• Οι γρίφοι είναι οπτικοί: μοτίβα, μετρήσεις, πράξεις και λογική με κίνηση!</div>
       <div>• Με κάθε Κόσμο κερδίζεις 1 Χάρη 💜 από άλλον παίκτη: 💡 Υπόδειξη, ⏭️ Παράκαμψη ή ✨ Διπλοί πόντοι.</div>
       <div>• Αστέρια ανά Κόσμο: 3★ χωρίς Χάρη, 2★ με 1 Χάρη, 1★ με 2+.</div>
       <div>• Όποιος μένει πίσω στα αστέρια κερδίζει +1 Χάρη αυτόματα!</div>
@@ -253,6 +269,7 @@
 <div id="puzzle-modal" class="modal-overlay hidden">
   <div class="modal">
     <h2 id="modal-question"></h2>
+    <div class="vis-area hidden" id="modal-visual"></div>
     <div class="options" id="modal-options"></div>
     <div id="modal-feedback" class="big"></div>
     <div class="favor-bar" id="favor-bar"></div>
@@ -278,46 +295,46 @@ const STAGES = [
   {
     name: "Κήπος των Μπαταριών", emoji: "🌱",
     puzzles: [
-      { q: "Πόσα πόδια έχει μια αράχνη;", o: ["6", "8", "10", "12"], a: 1, diff: "easy" },
-      { q: "Τι χρώμα βγαίνει αν ανακατέψεις κίτρινο + μπλε;", o: ["Μωβ", "Πράσινο", "Πορτοκαλί", "Καφέ"], a: 1, diff: "easy" },
-      { q: "2 + 3 = ;", o: ["4", "5", "6", "7"], a: 1, diff: "easy" },
-      { q: "Ποιο ζώο κάνει «νιάου»;", o: ["Ο σκύλος", "Η γάτα", "Το άλογο", "Το πουλί"], a: 1, diff: "easy" },
-      { q: "Πόσα είναι τα 3 γουρουνάκια + 1 ακόμα;", o: ["3", "4", "5", "6"], a: 1, diff: "easy" },
-      { q: "7 + 8 = ;", o: ["14", "15", "16", "17"], a: 1, diff: "normal" },
-      { q: "Ποια μέρα έρχεται μετά την Τρίτη;", o: ["Δευτέρα", "Τετάρτη", "Πέμπτη", "Παρασκευή"], a: 1, diff: "normal" },
-      { q: "12 − 5 = ;", o: ["6", "7", "8", "9"], a: 1, diff: "normal" },
-      { q: "Βρες το μοτίβο: 2, 4, 6, __ ;", o: ["7", "8", "9", "10"], a: 1, diff: "normal" },
-      { q: "Πόσα πόδια έχει ένα έντομο;", o: ["4", "6", "8", "10"], a: 1, diff: "normal" }
+      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["3","5","7","9","❓"], o: ["10","11","12","13"], a: 1, pts: 20 },
+      { type: "count", q: "Μέτρησε τα αστέρια! Πόσα είναι;", vis: { e: "⭐", n: 12 }, o: ["10","11","12","13"], a: 2, pts: 20 },
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 14, op: "+", n2: 9, e: "🍎" }, o: ["21","22","23","24"], a: 2, pts: 20 },
+      { type: "odd", q: "Ποιο από αυτά ΔΕΝ ταιριάζει με τα άλλα;", vis: ["🍎","🍎","🍌","🍎"], o: ["🍎","🍎","🍌","🍎"], a: 2, pts: 20 },
+      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["4","8","12","16","❓"], o: ["18","20","24","32"], a: 1, pts: 20 },
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 7, op: "×", n2: 6, e: "⚡" }, o: ["36","42","48","54"], a: 1, pts: 20 },
+      { type: "text", q: "Η Μαρία έχει 3 αδέρφια. Κάθε αδελφός της έχει ακριβώς 2 αδέρφια. Πόσα παιδιά έχει συνολικά η οικογένεια;", o: ["3","4","5","6"], a: 1, pts: 20 },
+      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["2","4","8","❓"], o: ["12","16","32","64"], a: 1, pts: 20 },
+      { type: "count", q: "Μέτρησε τις μπαταρίες! Πόσες είναι;", vis: { e: "🔋", n: 15 }, o: ["13","14","15","16"], a: 2, pts: 20 },
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 63, op: "−", n2: 28, e: "🔋" }, o: ["35","36","45","53"], a: 0, pts: 20 }
     ]
   },
   {
     name: "Νεφελώδης Πόλη", emoji: "☁️",
     puzzles: [
-      { q: "5 + 5 = ;", o: ["9", "10", "11", "15"], a: 1, diff: "easy" },
-      { q: "Ποιο είναι το αντίθετο του «μεγάλο»;", o: ["Ψηλό", "Μικρό", "Φαρδύ", "Βαρύ"], a: 1, diff: "easy" },
-      { q: "Πόσα γράμματα έχει η λέξη «ΡΟΜΠΟΤ»;", o: ["5", "6", "7", "8"], a: 1, diff: "easy" },
-      { q: "10 − 4 = ;", o: ["5", "6", "7", "8"], a: 1, diff: "easy" },
-      { q: "Τι πίνουμε για να μην διψάμε;", o: ["Χυμό", "Νερό", "Γάλα", "Όλα τα παραπάνω"], a: 3, diff: "easy" },
-      { q: "9 × 2 = ;", o: ["16", "17", "18", "19"], a: 2, diff: "normal" },
-      { q: "Βρες το μοτίβο: 🔴🔵🔴🔵 __ ;", o: ["🔴", "🔵", "🟢", "🟡"], a: 0, diff: "normal" },
-      { q: "24 ÷ 4 = ;", o: ["5", "6", "7", "8"], a: 1, diff: "normal" },
-      { q: "Ποια εποχή πέφτουν τα φύλλα από τα δέντρα;", o: ["Άνοιξη", "Καλοκαίρι", "Φθινόπωρο", "Χειμώνας"], a: 2, diff: "normal" },
-      { q: "15 + 17 = ;", o: ["30", "31", "32", "33"], a: 2, diff: "normal" }
+      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["5","11","17","23","❓"], o: ["27","29","30","33"], a: 1, pts: 25 },
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 8, op: "×", n2: 7, e: "🚀" }, o: ["48","54","56","64"], a: 2, pts: 25 },
+      { type: "odd", q: "Ποιο από αυτά ΔΕΝ είναι αρτοσκεύασμα;", vis: ["🍞","🥖","🧀","🥐"], o: ["🍞","🥖","🧀","🥐"], a: 2, pts: 25 },
+      { type: "text", q: "Ένα ρολόι χτυπάει 3 φορές σε 6 δευτερόλεπτα (με ίσα διαστήματα). Πόσες φορές θα χτυπήσει σε 12 δευτερόλεπτα;", o: ["4","5","6","12"], a: 1, pts: 25 },
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 144, op: "÷", n2: 12, e: "☁️" }, o: ["10","11","12","14"], a: 2, pts: 25 },
+      { type: "seq", q: "Βρες τον αριθμό που λείπει στη σειρά Fibonacci:", vis: ["1","1","2","3","5","❓"], o: ["6","7","8","9"], a: 2, pts: 25 },
+      { type: "count", q: "Μέτρησε τα σύννεφα! Πόσα είναι;", vis: { e: "☁️", n: 18 }, o: ["16","17","18","19"], a: 2, pts: 25 },
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 45, op: "+", n2: 37, e: "🎈" }, o: ["80","81","82","83"], a: 2, pts: 25 },
+      { type: "text", q: "Ποια λέξη ΔΕΝ ταιριάζει με τις άλλες: καρέκλα, τραπέζι, καναπές, πόρτα;", o: ["Καρέκλα","Τραπέζι","Καναπές","Πόρτα"], a: 3, pts: 25 },
+      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["3","9","27","❓"], o: ["54","81","108","243"], a: 1, pts: 25 }
     ]
   },
   {
     name: "Ηφαίστειο του Χρόνου", emoji: "🌋",
     puzzles: [
-      { q: "6 + 7 = ;", o: ["12", "13", "14", "15"], a: 1, diff: "easy" },
-      { q: "Πόσα λεπτά έχει μια ώρα;", o: ["30", "45", "60", "100"], a: 2, diff: "easy" },
-      { q: "20 − 9 = ;", o: ["10", "11", "12", "13"], a: 1, diff: "easy" },
-      { q: "Πόσα πόδια έχουν 2 σκύλοι μαζί;", o: ["4", "6", "8", "10"], a: 2, diff: "easy" },
-      { q: "Ποιο είναι το αγαπημένο φαγητό του ρομπότ μας;", o: ["Μπαταρίες! 🔋", "Μακαρόνια", "Σοκολάτα", "Σούπα"], a: 0, diff: "easy" },
-      { q: "8 × 3 = ;", o: ["21", "24", "26", "32"], a: 1, diff: "normal" },
-      { q: "Βρες το μοτίβο: 5, 10, 15, __ ;", o: ["18", "20", "25", "30"], a: 1, diff: "normal" },
-      { q: "36 ÷ 6 = ;", o: ["5", "6", "7", "8"], a: 1, diff: "normal" },
-      { q: "7 × 7 = ;", o: ["42", "48", "49", "56"], a: 2, diff: "normal" },
-      { q: "100 − 37 = ;", o: ["63", "67", "73", "77"], a: 0, diff: "normal" }
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 9, op: "×", n2: 8, e: "🌋" }, o: ["56","64","72","81"], a: 2, pts: 30 },
+      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["100","90","79","67","❓"], o: ["54","55","56","57"], a: 0, pts: 30 },
+      { type: "text", q: "Αν σήμερα είναι Τρίτη, τι μέρα θα είναι σε 100 ημέρες;", o: ["Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο"], a: 1, pts: 30 },
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 15, op: "×", n2: 6, e: "⏰" }, o: ["75","90","96","105"], a: 1, pts: 30 },
+      { type: "odd", q: "Ποιος αριθμός ΔΕΝ είναι πολλαπλάσιο του 7;", vis: ["49","56","63","64"], o: ["49","56","63","64"], a: 3, pts: 30 },
+      { type: "seq", q: "Βρες τον αριθμό που λείπει στο μοτίβο:", vis: ["2","6","12","20","30","❓"], o: ["40","42","44","48"], a: 1, pts: 30 },
+      { type: "count", q: "Μέτρησε τις φλόγες! Πόσες είναι;", vis: { e: "🔥", n: 20 }, o: ["18","19","20","21"], a: 2, pts: 30 },
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 156, op: "÷", n2: 13, e: "🔥" }, o: ["10","11","12","13"], a: 2, pts: 30 },
+      { type: "text", q: "Τρεις φίλοι μοιράζονται 24 καραμέλες ίσα. Μετά ο ένας δίνει τις μισές του καραμέλες σε έναν άλλο. Πόσες καραμέλες έχει τώρα αυτός ο άλλος;", o: ["8","10","12","16"], a: 2, pts: 30 },
+      { type: "mathvis", q: "Υπολόγισε την πράξη:", vis: { n1: 11, op: "×", n2: 11, e: "💎" }, o: ["111","121","122","131"], a: 1, pts: 30 }
     ]
   }
 ];
@@ -331,7 +348,6 @@ let solved = [[], [], []];
 let turn = 0;
 let currentPuzzle = -1;
 let hintUsed = false;
-let awaitingNext = false;
 
 function setPlayerCount(n) {
   numPlayers = n;
@@ -347,10 +363,6 @@ function renderPlayerForms() {
     html += `<div class="card"><h2>${emojis[i]} Παίκτης ${i + 1}</h2>
       <div class="player-setup">
         <input id="name-${i}" placeholder="Όνομα" value="${names[i]}" maxlength="14">
-        <select id="diff-${i}">
-          <option value="easy">🌱 Εύκολο (5+)</option>
-          <option value="normal">🚀 Κανονικό (12+)</option>
-        </select>
       </div></div>`;
   }
   div.innerHTML = html;
@@ -360,8 +372,7 @@ function startGame() {
   players = [];
   for (let i = 0; i < numPlayers; i++) {
     const name = document.getElementById("name-" + i).value.trim() || ("Παίκτης " + (i + 1));
-    const diff = document.getElementById("diff-" + i).value;
-    players.push({ name, diff, score: 0, stars: [0, 0, 0], favors: i === youngestIndex() ? 1 : 0, favorsUsed: [0, 0, 0], x2: false });
+    players.push({ name, score: 0, stars: [0, 0, 0], favors: 0, favorsUsed: [0, 0, 0], x2: false });
   }
   solved = STAGES.map(s => s.puzzles.map(() => false));
   currentStage = 0;
@@ -370,13 +381,6 @@ function startGame() {
   document.getElementById("game-screen").classList.remove("hidden");
   log("🚀 Η περιπέτεια ξεκινά! Καλή τύχη σε όλους!");
   render();
-}
-
-function youngestIndex() {
-  for (let i = 0; i < numPlayers; i++) {
-    if (document.getElementById("diff-" + i).value === "easy") return i;
-  }
-  return 0;
 }
 
 function currentPlayer() { return players[turn]; }
@@ -418,7 +422,6 @@ function render() {
   sb.innerHTML = players.map((p, i) => `
     <div class="score-card ${i === turn ? "active" : ""}">
       <div class="name">${["🤖","👾","🛸","👽"][i]} ${p.name}</div>
-      <div class="diff">${p.diff === "easy" ? "🌱 Εύκολο" : "🚀 Κανονικό"}</div>
       <div class="stars">${"★".repeat(totalStars(p))}${"☆".repeat(9 - totalStars(p))}</div>
       <div class="stats">⭐ ${p.score} πόντοι | 💜 ${p.favors} Χάρες${p.x2 ? " | ✨ x2 ενεργό" : ""}</div>
     </div>`).join("");
@@ -428,21 +431,109 @@ function render() {
   stage.puzzles.forEach((p, i) => {
     const b = document.createElement("button");
     const isSolved = solved[currentStage][i];
-    b.className = "puzzle-btn " + (isSolved ? "solved" : p.diff === "easy" ? "easy" : "");
+    b.className = "puzzle-btn" + (isSolved ? " solved" : "");
     b.textContent = isSolved ? "✅" : (i + 1);
-    b.title = (p.diff === "easy" ? "Εύκολος" : "Κανονικός") + " γρίφος " + (i + 1) + (isSolved ? " (λυμένος)" : "");
+    b.title = "Γρίφος " + (i + 1) + " — " + p.pts + " πόντοι" + (isSolved ? " (λυμένος)" : "");
     if (!isSolved) b.onclick = () => openPuzzle(i);
     else b.disabled = true;
     grid.appendChild(b);
   });
 }
 
+function renderVisual(p) {
+  const area = document.getElementById("modal-visual");
+  area.innerHTML = "";
+  if (p.type === "seq") {
+    area.classList.remove("hidden");
+    p.vis.forEach((item, i) => {
+      const s = document.createElement("span");
+      if (item === "❓") {
+        s.className = "vis-q";
+        s.textContent = "❓";
+      } else {
+        s.className = "vis-num";
+        s.textContent = item;
+      }
+      s.style.animationDelay = (i * 0.15) + "s";
+      area.appendChild(s);
+    });
+  } else if (p.type === "count") {
+    area.classList.remove("hidden");
+    for (let i = 0; i < p.vis.n; i++) {
+      const s = document.createElement("span");
+      s.className = "vis-item" + (i % 3 === 1 ? " glow" : "");
+      s.textContent = p.vis.e;
+      s.style.animationDelay = (i * 0.08) + "s";
+      area.appendChild(s);
+    }
+  } else if (p.type === "mathvis") {
+    area.classList.remove("hidden");
+    const v = p.vis;
+    if (v.n1 <= 12 && v.n2 <= 12 && (v.op === "+" || v.op === "−")) {
+      const g1 = document.createElement("span");
+      g1.className = "vis-group";
+      for (let i = 0; i < v.n1; i++) {
+        const s = document.createElement("span");
+        s.className = "vis-item";
+        s.textContent = v.e;
+        s.style.animationDelay = (i * 0.1) + "s";
+        g1.appendChild(s);
+      }
+      const op = document.createElement("span");
+      op.className = "vis-op";
+      op.textContent = v.op;
+      const g2 = document.createElement("span");
+      g2.className = "vis-group";
+      for (let i = 0; i < v.n2; i++) {
+        const s = document.createElement("span");
+        s.className = "vis-item";
+        s.textContent = v.e;
+        s.style.animationDelay = (v.n1 * 0.1 + i * 0.1) + "s";
+        g2.appendChild(s);
+      }
+      const eq = document.createElement("span");
+      eq.className = "vis-op";
+      eq.textContent = "=";
+      const q = document.createElement("span");
+      q.className = "vis-q";
+      q.textContent = "❓";
+      area.appendChild(g1); area.appendChild(op); area.appendChild(g2); area.appendChild(eq); area.appendChild(q);
+    } else {
+      const eq = document.createElement("span");
+      eq.className = "vis-eq";
+      eq.textContent = `${v.n1} ${v.op} ${v.n2} = ❓`;
+      area.appendChild(eq);
+      const e1 = document.createElement("span");
+      e1.className = "vis-item glow";
+      e1.textContent = v.e;
+      area.appendChild(e1);
+    }
+  } else if (p.type === "odd") {
+    area.classList.remove("hidden");
+    p.vis.forEach((item, i) => {
+      const s = document.createElement("span");
+      const isNum = /^\d+$/.test(item);
+      s.className = (isNum ? "vis-num" : "vis-item") + " glow";
+      s.textContent = item;
+      s.style.animationDelay = (i * 0.18) + "s";
+      area.appendChild(s);
+    });
+  } else {
+    area.classList.remove("hidden");
+    const t = document.createElement("span");
+    t.className = "vis-think";
+    t.textContent = "🤔";
+    area.appendChild(t);
+  }
+}
+
 function openPuzzle(i) {
   currentPuzzle = i;
   hintUsed = false;
   const p = STAGES[currentStage].puzzles[i];
-  document.getElementById("modal-question").textContent = `Γρίφος ${i + 1}: ${p.q}`;
+  document.getElementById("modal-question").textContent = `Γρίφος ${i + 1} (${p.pts} πόντοι): ${p.q}`;
   document.getElementById("modal-feedback").textContent = "";
+  renderVisual(p);
   renderOptions();
   renderFavorBar();
   document.getElementById("puzzle-modal").classList.remove("hidden");
@@ -522,7 +613,7 @@ function answer(idx) {
   const fb = document.getElementById("modal-feedback");
   if (idx === puzzle.a) {
     buttons[idx].classList.add("correct");
-    let pts = puzzle.diff === "easy" ? 10 : 20;
+    let pts = puzzle.pts;
     if (p.x2) { pts *= 2; p.x2 = false; }
     p.score += pts;
     fb.textContent = `✅ Σωστά! +${pts} πόντοι!`;
