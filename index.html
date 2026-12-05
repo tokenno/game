@@ -8,14 +8,51 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Comic Sans MS", "Segoe UI", sans-serif; }
   body {
     min-height: 100vh;
-    background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
-    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364, #1a2a6c, #0f2027);
+    background-size: 400% 400%;
+    animation: bgShift 18s ease infinite;
     color: #fff;
     padding: 16px;
+    overflow-x: hidden;
   }
-  h1 { text-align: center; font-size: 1.6rem; text-shadow: 2px 2px 0 #00000055; margin-bottom: 8px; }
+  @keyframes bgShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  h1 {
+    text-align: center; font-size: 1.6rem; text-shadow: 2px 2px 0 #00000055;
+    margin-bottom: 8px; animation: titleBounce 2.4s ease-in-out infinite;
+  }
+  @keyframes titleBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
   h2 { font-size: 1.1rem; margin-bottom: 8px; }
-  .screen { max-width: 900px; margin: 0 auto; }
+  .screen { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+  .bg-fx { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .bg-fx::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      radial-gradient(2px 2px at 12% 22%, #ffffff, transparent),
+      radial-gradient(2px 2px at 32% 68%, #ffe9a8, transparent),
+      radial-gradient(3px 3px at 55% 15%, #ffffff, transparent),
+      radial-gradient(2px 2px at 74% 42%, #a8e6ff, transparent),
+      radial-gradient(3px 3px at 88% 76%, #ffffff, transparent),
+      radial-gradient(2px 2px at 45% 88%, #ffd6f5, transparent),
+      radial-gradient(2px 2px at 8% 80%, #ffffff, transparent),
+      radial-gradient(3px 3px at 65% 55%, #fff3c4, transparent);
+    animation: twinkle 2.8s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: .35; } to { opacity: 1; } }
+  .float-emoji {
+    position: absolute; font-size: 2.2rem; opacity: .45; filter: drop-shadow(0 0 6px #ffffff44);
+    animation: floaty 9s ease-in-out infinite;
+  }
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0) rotate(-10deg); }
+    50% { transform: translateY(-28px) rotate(10deg); }
+  }
   .card {
     background: #ffffff14;
     border: 2px solid #ffffff33;
@@ -48,10 +85,19 @@
   select option { color: #222; }
   .player-setup { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
   .header-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-  .stage-badge { background: #ffb703; color: #222; border-radius: 999px; padding: 6px 14px; font-weight: bold; }
+  .stage-badge {
+    background: linear-gradient(90deg, #ffb703, #ffd60a, #ffb703);
+    background-size: 200% 100%; color: #222; border-radius: 999px; padding: 6px 14px; font-weight: bold;
+    animation: shimmer 2.5s linear infinite;
+  }
+  @keyframes shimmer { from { background-position: 0% 0; } to { background-position: 200% 0; } }
   .scoreboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
   .score-card { background: #ffffff18; border: 2px solid #ffffff33; border-radius: 12px; padding: 10px; text-align: center; }
-  .score-card.active { border-color: #ffb703; box-shadow: 0 0 12px #ffb70388; }
+  .score-card.active { border-color: #ffb703; animation: glowPulse 1.5s ease-in-out infinite; }
+  @keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 8px #ffb70366; }
+    50% { box-shadow: 0 0 22px #ffb703cc; }
+  }
   .score-card .name { font-weight: bold; font-size: 1.05rem; }
   .score-card .diff { font-size: .75rem; opacity: .8; }
   .score-card .stats { font-size: .85rem; margin-top: 4px; }
@@ -62,20 +108,59 @@
     background: #118ab2; color: #fff; border: 3px solid #ffffff44;
   }
   .puzzle-btn.easy { background: #06d6a0; color: #053; }
-  .puzzle-btn.solved { background: #ffb703; color: #222; border-color: #fff; }
+  .puzzle-btn.solved { background: #ffb703; color: #222; border-color: #fff; animation: pop .45s ease; }
   .puzzle-btn.locked { background: #555; color: #aaa; }
-  .turn-banner { text-align: center; font-size: 1.15rem; font-weight: bold; margin: 10px 0; }
+  .puzzle-btn:not(:disabled):not(.solved):hover { animation: wiggle .35s ease; }
+  @keyframes pop {
+    0% { transform: scale(.4); }
+    60% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-4deg) scale(1.06); }
+    75% { transform: rotate(4deg) scale(1.06); }
+  }
+  .turn-banner {
+    text-align: center; font-size: 1.15rem; font-weight: bold; margin: 10px 0;
+    animation: pulse 1.3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); color: #ffb703; }
+  }
   .modal-overlay {
     position: fixed; inset: 0; background: #000000aa;
     display: flex; align-items: center; justify-content: center; z-index: 10; padding: 16px;
   }
-  .modal { background: #203a43; border: 3px solid #ffb703; border-radius: 20px; padding: 24px; max-width: 520px; width: 100%; text-align: center; }
+  .modal {
+    background: #203a43; border: 3px solid #ffb703; border-radius: 20px; padding: 24px;
+    max-width: 520px; width: 100%; text-align: center; animation: popIn .3s ease-out;
+    box-shadow: 0 0 40px #ffb70355;
+  }
+  @keyframes popIn {
+    from { transform: scale(.6); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-overlay { animation: fadeIn .2s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   .modal h2 { font-size: 1.3rem; margin-bottom: 12px; }
   .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
   .option-btn { background: #118ab2; color: #fff; padding: 14px; font-size: 1.05rem; }
-  .option-btn.hinted { outline: 4px solid #06d6a0; }
-  .option-btn.wrong { background: #ef476f; }
-  .option-btn.correct { background: #06d6a0; color: #053; }
+  .option-btn.hinted { outline: 4px solid #06d6a0; animation: pulse 1s ease-in-out infinite; }
+  .option-btn.wrong { background: #ef476f; animation: shake .4s ease; }
+  .option-btn.correct { background: #06d6a0; color: #053; animation: bounce .55s ease; box-shadow: 0 0 18px #06d6a0aa; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+  @keyframes bounce {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.18) rotate(-3deg); }
+    70% { transform: scale(.95) rotate(2deg); }
+    100% { transform: scale(1); }
+  }
   .favor-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
   .favor-bar button { font-size: .85rem; padding: 8px 12px; }
   .log { max-height: 140px; overflow-y: auto; font-size: .85rem; text-align: left; }
@@ -85,9 +170,25 @@
   .center { text-align: center; }
   .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
   .hidden { display: none !important; }
+  .confetti {
+    position: fixed; top: -12px; z-index: 30; pointer-events: none;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: .7; }
+  }
 </style>
 </head>
 <body>
+
+<div class="bg-fx">
+  <span class="float-emoji" style="left:6%;  top:18%; animation-delay:0s;">🤖</span>
+  <span class="float-emoji" style="left:88%; top:12%; animation-delay:1.2s; font-size:1.8rem;">🛸</span>
+  <span class="float-emoji" style="left:14%; top:70%; animation-delay:2.4s; font-size:1.7rem;">⭐</span>
+  <span class="float-emoji" style="left:80%; top:64%; animation-delay:.6s;">👾</span>
+  <span class="float-emoji" style="left:45%; top:8%;  animation-delay:3s;   font-size:1.6rem;">🔋</span>
+  <span class="float-emoji" style="left:60%; top:85%; animation-delay:1.8s; font-size:1.9rem;">🌟</span>
+</div>
 
 <h1>🤖 Αστρο-Ρομπότ: Η Μεγάλη Περιπέτεια</h1>
 
@@ -282,6 +383,23 @@ function currentPlayer() { return players[turn]; }
 
 function totalStars(p) { return p.stars.reduce((a, b) => a + b, 0); }
 
+function spawnConfetti(count) {
+  const symbols = ["🎉", "⭐", "🌟", "✨", "🎊", "💜", "🔋"];
+  const colors = ["#ffb703", "#06d6a0", "#ef476f", "#118ab2", "#9b5de5", "#ffd60a"];
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement("span");
+    c.className = "confetti";
+    c.textContent = Math.random() < 0.5 ? symbols[Math.floor(Math.random() * symbols.length)] : "●";
+    if (c.textContent === "●") c.style.color = colors[Math.floor(Math.random() * colors.length)];
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.fontSize = (0.8 + Math.random() * 1.4) + "rem";
+    c.style.animationDuration = (2 + Math.random() * 2.5) + "s";
+    c.style.animationDelay = (Math.random() * 0.8) + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5500);
+  }
+}
+
 function log(msg) {
   const el = document.getElementById("log");
   const d = document.createElement("div");
@@ -457,6 +575,7 @@ function completeStage() {
   document.getElementById("stage-modal-body").innerHTML = body;
   document.getElementById("stage-modal-btn").textContent = currentStage < 2 ? "Επόμενος Κόσμος ➜" : "Δες τα Τελικά Αποτελέσματα 🏆";
   document.getElementById("stage-modal").classList.remove("hidden");
+  spawnConfetti(60);
   log(`🌟 Ο Κόσμος ${currentStage + 1} ολοκληρώθηκε! Όλοι κερδίζουν Χάρες.`);
   render();
 }
@@ -476,6 +595,7 @@ function nextStage() {
 function endGame() {
   document.getElementById("game-screen").classList.add("hidden");
   document.getElementById("end-screen").classList.remove("hidden");
+  spawnConfetti(120);
   const ranking = [...players].sort((a, b) => totalStars(b) - totalStars(a) || b.score - a.score);
   document.getElementById("final-rankings").innerHTML = ranking.map((p, i) => `
     <div class="card" style="text-align:left">
