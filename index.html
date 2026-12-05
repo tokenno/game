@@ -699,6 +699,13 @@ function answer(idx) {
 
 function solvePuzzle(viaSkip) {
   solved[currentStage][currentPuzzle] = true;
+  const me = currentPlayer();
+  const stage = STAGES[currentStage];
+  const mineTotal = stage.puzzles.filter(p => p.diff === me.diff).length;
+  const mineDone = stage.puzzles.filter((p, idx) => p.diff === me.diff && solved[currentStage][idx]).length;
+  if (mineDone === mineTotal) {
+    log(`🎉 Η/Ο ${me.name} έλυσε ΟΛΟΥΣ τους γρίφους του Κόσμου ${currentStage + 1}! Περίμενε τους άλλους...`);
+  }
   const last = solved[currentStage].every(Boolean);
   if (last) {
     const p = currentPlayer();
@@ -710,8 +717,18 @@ function solvePuzzle(viaSkip) {
   }
 }
 
+function playerHasMoves(i) {
+  const stage = STAGES[currentStage];
+  return stage.puzzles.some((p, idx) => p.diff === players[i].diff && !solved[currentStage][idx]);
+}
+
 function advanceTurn() {
-  turn = (turn + 1) % players.length;
+  if (solved[currentStage].every(Boolean)) return;
+  let guard = 0;
+  do {
+    turn = (turn + 1) % players.length;
+    guard++;
+  } while (!playerHasMoves(turn) && guard <= players.length);
   render();
 }
 
