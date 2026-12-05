@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🤖 Αστρο-Ρομπότ: Η Μεγάλη Περιπέτεια</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Comic Sans MS", "Segoe UI", sans-serif; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #fff;
+    padding: 16px;
+  }
+  h1 { text-align: center; font-size: 1.6rem; text-shadow: 2px 2px 0 #00000055; margin-bottom: 8px; }
+  h2 { font-size: 1.1rem; margin-bottom: 8px; }
+  .screen { max-width: 900px; margin: 0 auto; }
+  .card {
+    background: #ffffff14;
+    border: 2px solid #ffffff33;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    backdrop-filter: blur(4px);
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 1rem;
+    font-weight: bold;
+    transition: transform .1s, filter .1s;
+  }
+  button:hover { transform: scale(1.04); filter: brightness(1.15); }
+  button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn-primary { background: #ffb703; color: #222; }
+  .btn-green { background: #06d6a0; color: #062; }
+  .btn-red { background: #ef476f; color: #fff; }
+  .btn-blue { background: #118ab2; color: #fff; }
+  .btn-purple { background: #9b5de5; color: #fff; }
+  input, select {
+    padding: 10px; border-radius: 10px; border: 2px solid #ffffff44;
+    background: #ffffff22; color: #fff; font-size: 1rem; width: 100%;
+  }
+  input::placeholder { color: #ffffffaa; }
+  select option { color: #222; }
+  .player-setup { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .header-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .stage-badge { background: #ffb703; color: #222; border-radius: 999px; padding: 6px 14px; font-weight: bold; }
+  .scoreboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .score-card { background: #ffffff18; border: 2px solid #ffffff33; border-radius: 12px; padding: 10px; text-align: center; }
+  .score-card.active { border-color: #ffb703; box-shadow: 0 0 12px #ffb70388; }
+  .score-card .name { font-weight: bold; font-size: 1.05rem; }
+  .score-card .diff { font-size: .75rem; opacity: .8; }
+  .score-card .stats { font-size: .85rem; margin-top: 4px; }
+  .puzzle-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  @media (max-width: 600px) { .puzzle-grid { grid-template-columns: repeat(2, 1fr); } }
+  .puzzle-btn {
+    aspect-ratio: 1; font-size: 1.3rem; border-radius: 14px;
+    background: #118ab2; color: #fff; border: 3px solid #ffffff44;
+  }
+  .puzzle-btn.easy { background: #06d6a0; color: #053; }
+  .puzzle-btn.solved { background: #ffb703; color: #222; border-color: #fff; }
+  .puzzle-btn.locked { background: #555; color: #aaa; }
+  .turn-banner { text-align: center; font-size: 1.15rem; font-weight: bold; margin: 10px 0; }
+  .modal-overlay {
+    position: fixed; inset: 0; background: #000000aa;
+    display: flex; align-items: center; justify-content: center; z-index: 10; padding: 16px;
+  }
+  .modal { background: #203a43; border: 3px solid #ffb703; border-radius: 20px; padding: 24px; max-width: 520px; width: 100%; text-align: center; }
+  .modal h2 { font-size: 1.3rem; margin-bottom: 12px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+  .option-btn { background: #118ab2; color: #fff; padding: 14px; font-size: 1.05rem; }
+  .option-btn.hinted { outline: 4px solid #06d6a0; }
+  .option-btn.wrong { background: #ef476f; }
+  .option-btn.correct { background: #06d6a0; color: #053; }
+  .favor-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .favor-bar button { font-size: .85rem; padding: 8px 12px; }
+  .log { max-height: 140px; overflow-y: auto; font-size: .85rem; text-align: left; }
+  .log div { padding: 3px 6px; border-bottom: 1px solid #ffffff22; }
+  .stars { font-size: 1.4rem; letter-spacing: 4px; color: #ffb703; }
+  .big { font-size: 1.2rem; }
+  .center { text-align: center; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<h1>🤖 Αστρο-Ρομπότ: Η Μεγάλη Περιπέτεια</h1>
+
+<!-- ΟΘΟΝΗ ΡΥΘΜΙΣΕΩΝ -->
+<div id="setup-screen" class="screen">
+  <div class="card center">
+    <h2>Πόσοι παίκτες θα παίξετε;</h2>
+    <div class="row">
+      <button class="btn-primary" onclick="setPlayerCount(2)">2 παίκτες</button>
+      <button class="btn-primary" onclick="setPlayerCount(3)">3 παίκτες</button>
+      <button class="btn-primary" onclick="setPlayerCount(4)">4 παίκτες</button>
+    </div>
+  </div>
+  <div id="player-forms"></div>
+  <div class="card center">
+    <button class="btn-green big" onclick="startGame()">🚀 Έναρξη Περιπέτειας!</button>
+  </div>
+  <div class="card">
+    <h2>📜 Κανόνες</h2>
+    <div class="log">
+      <div>• 3 Κόσμοι × 10 γρίφους. Όποιος λύσει τον τελευταίο γρίφο κερδίζει +50 bonus!</div>
+      <div>• Κάθε παίκτης διαλέγει Εύκολο 🌱 (5+) ή Κανονικό 🚀 (12+).</div>
+      <div>• Με κάθε Κόσμο κερδίζεις 1 Χάρη 💜 από άλλον παίκτη: 💡 Υπόδειξη, ⏭️ Παράκαμψη ή ✨ Διπλοί πόντοι.</div>
+      <div>• Αστέρια ανά Κόσμο: 3★ χωρίς Χάρη, 2★ με 1 Χάρη, 1★ με 2+.</div>
+      <div>• Όποιος μένει πίσω στα αστέρια κερδίζει +1 Χάρη αυτόματα!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ΟΘΟΝΗ ΠΑΙΧΝΙΔΙΟΥ -->
+<div id="game-screen" class="screen hidden">
+  <div class="card header-bar">
+    <span class="stage-badge" id="stage-badge"></span>
+    <span id="progress"></span>
+  </div>
+  <div class="turn-banner" id="turn-banner"></div>
+  <div class="card">
+    <div class="scoreboard" id="scoreboard"></div>
+  </div>
+  <div class="card">
+    <h2>Διάλεξε γρίφο:</h2>
+    <div class="puzzle-grid" id="puzzle-grid"></div>
+  </div>
+  <div class="card">
+    <h2>📖 Ιστορικό</h2>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<!-- ΟΘΟΝΗ ΤΕΛΟΥΣ -->
+<div id="end-screen" class="screen hidden">
+  <div class="card center">
+    <h2>🏆 Τελικά Αποτελέσματα</h2>
+    <div id="final-rankings"></div>
+    <div class="row">
+      <button class="btn-green big" onclick="location.reload()">🔁 Νέο Παιχνίδι</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ΓΡΙΦΟΥ -->
+<div id="puzzle-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <h2 id="modal-question"></h2>
+    <div class="options" id="modal-options"></div>
+    <div id="modal-feedback" class="big"></div>
+    <div class="favor-bar" id="favor-bar"></div>
+    <div class="row">
+      <button class="btn-red" onclick="closeModal()">Κλείσε</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ΚΟΣΜΟΥ -->
+<div id="stage-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <h2 id="stage-modal-title"></h2>
+    <div id="stage-modal-body"></div>
+    <div class="row">
+      <button class="btn-green big" id="stage-modal-btn" onclick="nextStage()">Επόμενος Κόσμος ➜</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STAGES = [
+  {
+    name: "Κήπος των Μπαταριών", emoji: "🌱",
+    puzzles: [
+      { q: "Πόσα πόδια έχει μια αράχνη;", o: ["6", "8", "10", "12"], a: 1, diff: "easy" },
+      { q: "Τι χρώμα βγαίνει αν ανακατέψεις κίτρινο + μπλε;", o: ["Μωβ", "Πράσινο", "Πορτοκαλί", "Καφέ"], a: 1, diff: "easy" },
+      { q: "2 + 3 = ;", o: ["4", "5", "6", "7"], a: 1, diff: "easy" },
+      { q: "Ποιο ζώο κάνει «νιάου»;", o: ["Ο σκύλος", "Η γάτα", "Το άλογο", "Το πουλί"], a: 1, diff: "easy" },
+      { q: "Πόσα είναι τα 3 γουρουνάκια + 1 ακόμα;", o: ["3", "4", "5", "6"], a: 1, diff: "easy" },
+      { q: "7 + 8 = ;", o: ["14", "15", "16", "17"], a: 1, diff: "normal" },
+      { q: "Ποια μέρα έρχεται μετά την Τρίτη;", o: ["Δευτέρα", "Τετάρτη", "Πέμπτη", "Παρασκευή"], a: 1, diff: "normal" },
+      { q: "12 − 5 = ;", o: ["6", "7", "8", "9"], a: 1, diff: "normal" },
+      { q: "Βρες το μοτίβο: 2, 4, 6, __ ;", o: ["7", "8", "9", "10"], a: 1, diff: "normal" },
+      { q: "Πόσα πόδια έχει ένα έντομο;", o: ["4", "6", "8", "10"], a: 1, diff: "normal" }
+    ]
+  },
+  {
+    name: "Νεφελώδης Πόλη", emoji: "☁️",
+    puzzles: [
+      { q: "5 + 5 = ;", o: ["9", "10", "11", "15"], a: 1, diff: "easy" },
+      { q: "Ποιο είναι το αντίθετο του «μεγάλο»;", o: ["Ψηλό", "Μικρό", "Φαρδύ", "Βαρύ"], a: 1, diff: "easy" },
+      { q: "Πόσα γράμματα έχει η λέξη «ΡΟΜΠΟΤ»;", o: ["5", "6", "7", "8"], a: 1, diff: "easy" },
+      { q: "10 − 4 = ;", o: ["5", "6", "7", "8"], a: 1, diff: "easy" },
+      { q: "Τι πίνουμε για να μην διψάμε;", o: ["Χυμό", "Νερό", "Γάλα", "Όλα τα παραπάνω"], a: 3, diff: "easy" },
+      { q: "9 × 2 = ;", o: ["16", "17", "18", "19"], a: 2, diff: "normal" },
+      { q: "Βρες το μοτίβο: 🔴🔵🔴🔵 __ ;", o: ["🔴", "🔵", "🟢", "🟡"], a: 0, diff: "normal" },
+      { q: "24 ÷ 4 = ;", o: ["5", "6", "7", "8"], a: 1, diff: "normal" },
+      { q: "Ποια εποχή πέφτουν τα φύλλα από τα δέντρα;", o: ["Άνοιξη", "Καλοκαίρι", "Φθινόπωρο", "Χειμώνας"], a: 2, diff: "normal" },
+      { q: "15 + 17 = ;", o: ["30", "31", "32", "33"], a: 2, diff: "normal" }
+    ]
+  },
+  {
+    name: "Ηφαίστειο του Χρόνου", emoji: "🌋",
+    puzzles: [
+      { q: "6 + 7 = ;", o: ["12", "13", "14", "15"], a: 1, diff: "easy" },
+      { q: "Πόσα λεπτά έχει μια ώρα;", o: ["30", "45", "60", "100"], a: 2, diff: "easy" },
+      { q: "20 − 9 = ;", o: ["10", "11", "12", "13"], a: 1, diff: "easy" },
+      { q: "Πόσα πόδια έχουν 2 σκύλοι μαζί;", o: ["4", "6", "8", "10"], a: 2, diff: "easy" },
+      { q: "Ποιο είναι το αγαπημένο φαγητό του ρομπότ μας;", o: ["Μπαταρίες! 🔋", "Μακαρόνια", "Σοκολάτα", "Σούπα"], a: 0, diff: "easy" },
+      { q: "8 × 3 = ;", o: ["21", "24", "26", "32"], a: 1, diff: "normal" },
+      { q: "Βρες το μοτίβο: 5, 10, 15, __ ;", o: ["18", "20", "25", "30"], a: 1, diff: "normal" },
+      { q: "36 ÷ 6 = ;", o: ["5", "6", "7", "8"], a: 1, diff: "normal" },
+      { q: "7 × 7 = ;", o: ["42", "48", "49", "56"], a: 2, diff: "normal" },
+      { q: "100 − 37 = ;", o: ["63", "67", "73", "77"], a: 0, diff: "normal" }
+    ]
+  }
+];
+
+const TITLES = ["👑 Μέγας Αρχηγός του Διαστήματος", "🥈 Μηχανικός Αστέρων", "🥉 Καπετάνιος Ρομπότ", "🎖️ Βοηθός Εξερευνητής"];
+
+let players = [];
+let numPlayers = 2;
+let currentStage = 0;
+let solved = [[], [], []];
+let turn = 0;
+let currentPuzzle = -1;
+let hintUsed = false;
+let awaitingNext = false;
+
+function setPlayerCount(n) {
+  numPlayers = n;
+  renderPlayerForms();
+}
+
+function renderPlayerForms() {
+  const div = document.getElementById("player-forms");
+  const emojis = ["🤖", "👾", "🛸", "👽"];
+  const names = ["Ρομπότ-Άλφα", "Ρομπότ-Βήτα", "Ρομπότ-Γάμα", "Ρομπότ-Δέλτα"];
+  let html = "";
+  for (let i = 0; i < numPlayers; i++) {
+    html += `<div class="card"><h2>${emojis[i]} Παίκτης ${i + 1}</h2>
+      <div class="player-setup">
+        <input id="name-${i}" placeholder="Όνομα" value="${names[i]}" maxlength="14">
+        <select id="diff-${i}">
+          <option value="easy">🌱 Εύκολο (5+)</option>
+          <option value="normal">🚀 Κανονικό (12+)</option>
+        </select>
+      </div></div>`;
+  }
+  div.innerHTML = html;
+}
+
+function startGame() {
+  players = [];
+  for (let i = 0; i < numPlayers; i++) {
+    const name = document.getElementById("name-" + i).value.trim() || ("Παίκτης " + (i + 1));
+    const diff = document.getElementById("diff-" + i).value;
+    players.push({ name, diff, score: 0, stars: [0, 0, 0], favors: i === youngestIndex() ? 1 : 0, favorsUsed: [0, 0, 0], x2: false });
+  }
+  solved = STAGES.map(s => s.puzzles.map(() => false));
+  currentStage = 0;
+  turn = 0;
+  document.getElementById("setup-screen").classList.add("hidden");
+  document.getElementById("game-screen").classList.remove("hidden");
+  log("🚀 Η περιπέτεια ξεκινά! Καλή τύχη σε όλους!");
+  render();
+}
+
+function youngestIndex() {
+  for (let i = 0; i < numPlayers; i++) {
+    if (document.getElementById("diff-" + i).value === "easy") return i;
+  }
+  return 0;
+}
+
+function currentPlayer() { return players[turn]; }
+
+function totalStars(p) { return p.stars.reduce((a, b) => a + b, 0); }
+
+function log(msg) {
+  const el = document.getElementById("log");
+  const d = document.createElement("div");
+  d.textContent = msg;
+  el.prepend(d);
+}
+
+function render() {
+  const stage = STAGES[currentStage];
+  document.getElementById("stage-badge").textContent = `${stage.emoji} Κόσμος ${currentStage + 1}/3: ${stage.name}`;
+  const solvedCount = solved[currentStage].filter(Boolean).length;
+  document.getElementById("progress").textContent = `Λυμένοι γρίφοι: ${solvedCount}/10`;
+  document.getElementById("turn-banner").textContent = `🎯 Σειρά του/της: ${currentPlayer().name}`;
+
+  const sb = document.getElementById("scoreboard");
+  sb.innerHTML = players.map((p, i) => `
+    <div class="score-card ${i === turn ? "active" : ""}">
+      <div class="name">${["🤖","👾","🛸","👽"][i]} ${p.name}</div>
+      <div class="diff">${p.diff === "easy" ? "🌱 Εύκολο" : "🚀 Κανονικό"}</div>
+      <div class="stars">${"★".repeat(totalStars(p))}${"☆".repeat(9 - totalStars(p))}</div>
+      <div class="stats">⭐ ${p.score} πόντοι | 💜 ${p.favors} Χάρες${p.x2 ? " | ✨ x2 ενεργό" : ""}</div>
+    </div>`).join("");
+
+  const grid = document.getElementById("puzzle-grid");
+  grid.innerHTML = "";
+  stage.puzzles.forEach((p, i) => {
+    const b = document.createElement("button");
+    const isSolved = solved[currentStage][i];
+    b.className = "puzzle-btn " + (isSolved ? "solved" : p.diff === "easy" ? "easy" : "");
+    b.textContent = isSolved ? "✅" : (i + 1);
+    b.title = (p.diff === "easy" ? "Εύκολος" : "Κανονικός") + " γρίφος " + (i + 1) + (isSolved ? " (λυμένος)" : "");
+    if (!isSolved) b.onclick = () => openPuzzle(i);
+    else b.disabled = true;
+    grid.appendChild(b);
+  });
+}
+
+function openPuzzle(i) {
+  currentPuzzle = i;
+  hintUsed = false;
+  const p = STAGES[currentStage].puzzles[i];
+  document.getElementById("modal-question").textContent = `Γρίφος ${i + 1}: ${p.q}`;
+  document.getElementById("modal-feedback").textContent = "";
+  renderOptions();
+  renderFavorBar();
+  document.getElementById("puzzle-modal").classList.remove("hidden");
+}
+
+function renderOptions() {
+  const p = STAGES[currentStage].puzzles[currentPuzzle];
+  const div = document.getElementById("modal-options");
+  div.innerHTML = "";
+  p.o.forEach((opt, idx) => {
+    const b = document.createElement("button");
+    b.className = "option-btn" + (hintUsed && idx === p.a ? " hinted" : "");
+    b.textContent = opt;
+    b.onclick = () => answer(idx);
+    div.appendChild(b);
+  });
+}
+
+function renderFavorBar() {
+  const bar = document.getElementById("favor-bar");
+  const p = currentPlayer();
+  bar.innerHTML = "";
+  if (p.favors > 0) {
+    const hint = document.createElement("button");
+    hint.className = "btn-purple";
+    hint.textContent = "💡 Χάρη: Υπόδειξη";
+    hint.disabled = hintUsed;
+    hint.onclick = () => useFavor("hint");
+    const skip = document.createElement("button");
+    skip.className = "btn-purple";
+    skip.textContent = "⏭️ Χάρη: Παράκαμψη";
+    skip.onclick = () => useFavor("skip");
+    const x2 = document.createElement("button");
+    x2.className = "btn-purple";
+    x2.textContent = "✨ Χάρη: Διπλοί πόντοι";
+    x2.disabled = p.x2;
+    x2.onclick = () => useFavor("x2");
+    bar.appendChild(hint); bar.appendChild(skip); bar.appendChild(x2);
+  } else {
+    bar.innerHTML = `<span style="opacity:.7;font-size:.85rem">Δεν έχεις διαθέσιμες Χάρες 💜</span>`;
+  }
+}
+
+function askGranter() {
+  const others = players.map((p, i) => ({ p, i })).filter(x => x.i !== turn);
+  if (others.length === 1) return others[0].p.name;
+  return others[Math.floor(Math.random() * others.length)].p.name;
+}
+
+function useFavor(type) {
+  const p = currentPlayer();
+  if (p.favors <= 0) return;
+  p.favors--;
+  p.favorsUsed[currentStage]++;
+  const granter = askGranter();
+  if (type === "hint") {
+    hintUsed = true;
+    log(`💡 Η/Ο ${granter} έδωσε Χάρη στον/στην ${p.name}: Υπόδειξη!`);
+    renderOptions();
+  } else if (type === "skip") {
+    log(`⏭️ Η/Ο ${granter} έδωσε Χάρη στον/στην ${p.name}: Παράκαμψη γρίφου!`);
+    solvePuzzle(true);
+    return;
+  } else if (type === "x2") {
+    p.x2 = true;
+    log(`✨ Η/Ο ${granter} έδωσε Χάρη στον/στην ${p.name}: Διπλοί πόντοι!`);
+  }
+  renderFavorBar();
+  render();
+}
+
+function answer(idx) {
+  const p = currentPlayer();
+  const puzzle = STAGES[currentStage].puzzles[currentPuzzle];
+  const buttons = document.querySelectorAll("#modal-options .option-btn");
+  buttons.forEach(b => (b.disabled = true));
+  const fb = document.getElementById("modal-feedback");
+  if (idx === puzzle.a) {
+    buttons[idx].classList.add("correct");
+    let pts = puzzle.diff === "easy" ? 10 : 20;
+    if (p.x2) { pts *= 2; p.x2 = false; }
+    p.score += pts;
+    fb.textContent = `✅ Σωστά! +${pts} πόντοι!`;
+    log(`✅ Η/Ο ${p.name} έλυσε τον γρίφο ${currentPuzzle + 1} (+${pts} πόντοι).`);
+    solvePuzzle(false);
+  } else {
+    buttons[idx].classList.add("wrong");
+    fb.textContent = "❌ Όχι ακριβώς... Δοκίμασε την επόμενη φορά!";
+    log(`❌ Η/Ο ${p.name} δεν τα κατάφερε στον γρίφο ${currentPuzzle + 1}.`);
+    setTimeout(() => { closeModal(); advanceTurn(); }, 1200);
+  }
+}
+
+function solvePuzzle(viaSkip) {
+  solved[currentStage][currentPuzzle] = true;
+  const last = solved[currentStage].every(Boolean);
+  if (last) {
+    const p = currentPlayer();
+    p.score += 50;
+    log(`🏆 Η/Ο ${p.name} έλυσε τον ΤΕΛΕΥΤΑΙΟ γρίφο του Κόσμου! +50 bonus!`);
+    setTimeout(() => { closeModal(); completeStage(); }, 1200);
+  } else {
+    setTimeout(() => { closeModal(); advanceTurn(); }, 1200);
+  }
+}
+
+function advanceTurn() {
+  turn = (turn + 1) % players.length;
+  render();
+}
+
+function closeModal() {
+  document.getElementById("puzzle-modal").classList.add("hidden");
+  currentPuzzle = -1;
+}
+
+function completeStage() {
+  const minStars = Math.min(...players.map(totalStars));
+  let body = "";
+  players.forEach(p => {
+    const used = p.favorsUsed[currentStage];
+    const stars = used === 0 ? 3 : used === 1 ? 2 : 1;
+    p.stars[currentStage] = stars;
+    p.favors += 1;
+    let extra = "";
+    if (totalStars(p) === minStars) { p.favors += 1; extra = " +1 Χάρη (ήσουν πίσω!)"; }
+    body += `<div style="margin:6px 0">${p.name}: <span class="stars">${"★".repeat(stars)}</span> → 💜 +${extra ? "2 Χάρες" : "1 Χάρη"}</div>`;
+  });
+  document.getElementById("stage-modal-title").textContent = `${STAGES[currentStage].emoji} Ο Κόσμος ολοκληρώθηκε!`;
+  document.getElementById("stage-modal-body").innerHTML = body;
+  document.getElementById("stage-modal-btn").textContent = currentStage < 2 ? "Επόμενος Κόσμος ➜" : "Δες τα Τελικά Αποτελέσματα 🏆";
+  document.getElementById("stage-modal").classList.remove("hidden");
+  log(`🌟 Ο Κόσμος ${currentStage + 1} ολοκληρώθηκε! Όλοι κερδίζουν Χάρες.`);
+  render();
+}
+
+function nextStage() {
+  document.getElementById("stage-modal").classList.add("hidden");
+  if (currentStage < 2) {
+    currentStage++;
+    turn = 0;
+    log(`➡️ Ξεκινά ο Κόσμος ${currentStage + 1}: ${STAGES[currentStage].name}!`);
+    render();
+  } else {
+    endGame();
+  }
+}
+
+function endGame() {
+  document.getElementById("game-screen").classList.add("hidden");
+  document.getElementById("end-screen").classList.remove("hidden");
+  const ranking = [...players].sort((a, b) => totalStars(b) - totalStars(a) || b.score - a.score);
+  document.getElementById("final-rankings").innerHTML = ranking.map((p, i) => `
+    <div class="card" style="text-align:left">
+      <div class="big"><b>${i + 1}η θέση:</b> ${p.name}</div>
+      <div class="stars">${"★".repeat(totalStars(p))}</div>
+      <div>⭐ ${p.score} πόντοι | ${TITLES[Math.min(i, 3)]}</div>
+    </div>`).join("");
+  log("🏁 Το παιχνίδι τελείωσε! Συγχαρητήρια σε όλους!");
+}
+
+renderPlayerForms();
+</script>
+</body>
+</html>
